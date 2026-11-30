@@ -8,7 +8,7 @@ window.PANDA_SITE = {
   "archiveUrl": "https://github.com/pandaQ1/pandaweb",
   "accountPage": "account.html",
   "privacyPage": "privacy.html",
-  "generatedAt": "2026-11-17T02:29:05.117Z",
+  "generatedAt": "2026-11-30T16:15:59.302Z",
   "archive": "D:\\桌面\\ai压缩包"
 };
 window.PANDA_PLUGINS = [
@@ -20,7 +20,7 @@ window.PANDA_PLUGINS = [
     "name": "Panda 生词高亮 & 翻译助手",
     "shortName": "生词助手",
     "tagline": "读英文网页时，生词一目了然",
-    "summary": "按词汇等级自动标记生词，悬停秒看释义，右键查词根词缀，整页翻译多级降级，生词本 + 艾宾浩斯背单词闭环，还能接管 YouTube 字幕逐句翻译。",
+    "summary": "按词汇等级自动标记生词，悬停秒看释义，右键查词根词缀，整页翻译多级降级，生词本 + 艾宾浩斯背单词闭环，四级语句翻译逐词纠错，还能接管 YouTube 字幕逐句翻译。",
     "kind": "reading",
     "badges": [
       "内置 PDF 逐词高亮",
@@ -28,7 +28,8 @@ window.PANDA_PLUGINS = [
       "变形词按原形匹配",
       "悬停 / 右键释义",
       "整页翻译 · 多服务降级",
-      "艾宾浩斯背单词"
+      "艾宾浩斯背单词",
+      "四级语句翻译 · 逐词标红"
     ],
     "membership": {
       "required": true,
@@ -71,6 +72,12 @@ window.PANDA_PLUGINS = [
         "title": "生词本 + 背单词",
         "desc": "右键一键收藏生词（自动保存语境句）；独立背单词模块按每日强度学习，艾宾浩斯间隔复习（认识 / 模糊 / 忘记三键反馈），数据统计曲线。",
         "tag": "艾宾浩斯"
+      },
+      {
+        "icon": "✍️",
+        "title": "四级语句翻译",
+        "desc": "背单词首页的汉译英练习：给中文题干，你写出英文整句，回车即逐词校验——对的词原样不动，错的词标红并直接写出该改成什么（have → has），漏写的标「漏写」，只要改红色那几个词再回车就能通过，不用整句重写。通过后自动摊开答案卡：每个词的词性 · 句子成分（主语 / 谓语 / 宾语 / 定语 / 状语）、整句结构、语法点逐条讲解，还能朗读。32 条四级难度句型覆盖时态语态、从句、非谓语、虚拟语气、倒装强调与固定搭配，通过进度存在本地。",
+        "tag": "逐词标红"
       }
     ],
     "permissions": [
@@ -201,14 +208,14 @@ window.PANDA_PLUGINS = [
     },
     "minBrowser": "111",
     "download": {
-      "version": "2.36.0",
-      "file": "downloads/word-highlighter-v2.36.0.zip",
+      "version": "2.43.0",
+      "file": "downloads/word-highlighter-v2.43.0.zip",
       "latestFile": "downloads/word-highlighter-latest.zip",
-      "sizeBytes": 6473298,
-      "sizeText": "6.17 MB",
-      "date": "2026-11-17",
-      "sha256": "6586d65f8d939a6eee6f6ab5d174f1910b8fa8e0c160ad956de5bf6542ea38bf",
-      "source": "Panda-生词高亮-翻译助手-v2.36.0.zip"
+      "sizeBytes": 6508148,
+      "sizeText": "6.21 MB",
+      "date": "2026-12-01",
+      "sha256": "005e01f10c27fd3daf17aeda514b39c7500581e05e39d1f63d8538492e22dad2",
+      "source": "Panda-生词高亮-翻译助手-v2.43.0.zip"
     },
     "icon": null
   },
@@ -393,14 +400,14 @@ window.PANDA_PLUGINS = [
     },
     "minBrowser": "102",
     "download": {
-      "version": "2.1.0",
-      "file": "downloads/video-control-v2.1.0.zip",
+      "version": "2.4.5",
+      "file": "downloads/video-control-v2.4.5.zip",
       "latestFile": "downloads/video-control-latest.zip",
-      "sizeBytes": 89776,
-      "sizeText": "88 KB",
-      "date": "2026-10-18",
-      "sha256": "890963c874cbd1d2b9e934d490e11f74c456dcf654212c6aa60805d99702fb7b",
-      "source": "panda视频控制-v2.1.0.zip"
+      "sizeBytes": 427027,
+      "sizeText": "417 KB",
+      "date": "2026-11-23",
+      "sha256": "5dab692b553f2c15c9b992307c91e8512c4e1d21741c5f2f434592b30e387250",
+      "source": "Panda视频控制-录屏截图-v2.4.5.zip"
     },
     "icon": null
   },
