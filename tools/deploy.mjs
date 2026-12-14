@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const DRY = args.includes('--dry');
 const MESSAGE =
   (args.find((a) => a.startsWith('--message=')) || '').slice('--message='.length) ||
-  'feat(site): 多插件官网（插件切换 + 逐插件隐私政策 + 自动下载包）';
+  'feat(site): Panda 项目中心（搜索 + 热门推荐 + 合集 + 分模块隐私政策）';
 
 /* 参与发布的目录 / 文件白名单 */
 const ROOTS = ['assets', 'downloads', 'data', 'tools'];

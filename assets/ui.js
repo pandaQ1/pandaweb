@@ -1,13 +1,16 @@
 /**
- * Panda 插件中心 —— UI 组件层
- * 只放「可复用、无状态」的东西：转义、图标、切换器导航、页脚、插件 chips、
- * 商店小按钮、安装包信息、主题、复制。页面拼装在 app.js，动效在 fx.js。
+ * Panda 项目中心 —— UI 组件层
+ * 只放「可复用、无状态」的东西：转义、图标、合集导航、页脚、chips、
+ * 商店小按钮、安装包信息、热度与搜索、主题、复制。
+ * 页面拼装在 app.js，动效在 fx.js。
  */
 (function () {
   'use strict';
 
-  var SITE = window.PANDA_SITE || { name: 'Panda 插件中心', summary: '', repoUrl: '' };
+  var SITE = window.PANDA_SITE || { name: 'Panda 项目中心', summary: '', repoUrl: '' };
   var PLUGINS = window.PANDA_PLUGINS || [];
+  var CATEGORIES = window.PANDA_CATEGORIES || [];
+  var PROJECTS = window.PANDA_PROJECTS || PLUGINS;
   var KIND_ICON = { reading: '📖', video: '🎬', site: '🧩' };
   var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -17,8 +20,49 @@
   }
 
   function byId(id) {
-    for (var i = 0; i < PLUGINS.length; i += 1) if (PLUGINS[i].id === id) return PLUGINS[i];
+    for (var i = 0; i < PROJECTS.length; i += 1) if (PROJECTS[i].id === id) return PROJECTS[i];
     return null;
+  }
+
+  function categoryById(id) {
+    for (var i = 0; i < CATEGORIES.length; i += 1) if (CATEGORIES[i].id === id) return CATEGORIES[i];
+    return null;
+  }
+
+  function byHeatDesc(a, b) {
+    return (Number(b.heat) || 0) - (Number(a.heat) || 0);
+  }
+
+  /** 某个合集里的项目，按热度从高到低 */
+  function projectsIn(catId) {
+    return PROJECTS.filter(function (p) { return p.category === catId; }).slice().sort(byHeatDesc);
+  }
+
+  /** 全部项目按热度从高到低 */
+  function hotProjects() {
+    return PROJECTS.slice().sort(byHeatDesc);
+  }
+
+  function heatText(n) {
+    var v = Number(n) || 0;
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /** 关键词搜索：空格分词，每个词都要命中；结果按热度从高到低 */
+  function searchProjects(q) {
+    var tokens = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return [];
+    var hit = PROJECTS.filter(function (p) {
+      var cat = categoryById(p.category);
+      var hay = [
+        p.name, p.shortName, p.tagline, p.summary,
+        cat ? cat.name : '', cat ? cat.kicker : '',
+        (p.badges || []).join(' '),
+        (p.features || []).map(function (f) { return (f.title || '') + ' ' + (f.desc || ''); }).join(' '),
+      ].join(' ').toLowerCase();
+      return tokens.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    return hit.sort(byHeatDesc);
   }
 
   function latestPlugin() {
@@ -43,7 +87,7 @@
     if (p.icon) {
       return '<img class="' + cls + '" src="' + esc(p.icon) + '" alt="' + esc(p.name) + ' 图标" width="' + size + '" height="' + size + '" loading="lazy" decoding="async" />';
     }
-    var emoji = KIND_ICON[p.kind] || '🧩';
+    var emoji = KIND_ICON[p.kind] || (categoryById(p.category) && categoryById(p.category).icon) || '🧩';
     return '<span class="' + cls + ' emoji" style="width:' + size + 'px;height:' + size + 'px">' + emoji + '</span>';
   }
 
@@ -53,10 +97,6 @@
     chrome: { icon: '🧩', name: 'Chrome 商店' },
   };
 
-  /**
-   * @param {object} p 插件
-   * @param {{size?:'sm', align?:'left'|'center'}} [opts]
-   */
   function storePills(p, opts) {
     var o = opts || {};
     var stores = p.stores || {};
@@ -79,46 +119,27 @@
     return '<div class="store-pills' + (o.size === 'sm' ? ' sm' : '') + (o.align === 'center' ? ' center' : '') + '" role="group" aria-label="浏览器商店安装入口">' + items + '</div>';
   }
 
-  /* ---------- 顶部导航 ---------- */
-  function navHtml(activeId) {
-    var cur = activeId ? byId(activeId) : null;
-    var items = PLUGINS.map(function (p) {
-      return '<a class="ps-item' + (p.id === activeId ? ' active' : '') + '" href="#/p/' + esc(p.id) + '"' +
-        (p.id === activeId ? ' aria-current="page"' : '') + '>' +
-        iconHtml(p, 'ps-ico', 30) +
-        '<span class="ps-text"><span class="ps-name">' + esc(p.name) + '</span>' +
-        '<span class="ps-sub">' + esc(p.tagline) + '</span></span>' +
-        '<span class="ps-ver">' + esc(versionLabel(p)) + '</span></a>';
+  /* ---------- 顶部导航：网站图标 → 合集导航 → 账号登录 / 隐私政策 ---------- */
+  function navHtml(activeCat) {
+    var links = CATEGORIES.map(function (c) {
+      var on = c.id === activeCat;
+      return '<a class="cat-link' + (on ? ' active' : '') + '" href="#/c/' + esc(c.id) + '"' +
+        (on ? ' aria-current="page"' : '') + '>' + esc(c.name) + '</a>';
     }).join('');
 
     return (
       '<header class="nav" id="siteNav">' +
         '<div class="container nav-inner">' +
-          '<a class="brand" href="#/">' +
-            '<img src="assets/icons/icon128.png" alt="" width="26" height="26" />' +
+          '<a class="brand" href="#/" aria-label="' + esc(SITE.name) + ' · 返回首页" title="返回首页">' +
+            '<img src="assets/icons/icon128.png" alt="" width="28" height="28" />' +
             '<span>' + esc(SITE.name) + '</span>' +
           '</a>' +
-          '<div class="ps" id="ps">' +
-            '<button class="ps-btn" id="psBtn" type="button" aria-haspopup="true" aria-expanded="false">' +
-              '<span class="ps-cur">' + (cur ? esc(cur.shortName) : '全部插件') + '</span>' +
-              '<span class="ps-caret" aria-hidden="true">▾</span>' +
-            '</button>' +
-            '<div class="ps-menu" id="psMenu" hidden>' +
-              '<a class="ps-item ps-all' + (activeId ? '' : ' active') + '" href="#/">' +
-                '<span class="ps-ico emoji">🗂️</span>' +
-                '<span class="ps-text"><span class="ps-name">全部插件</span>' +
-                '<span class="ps-sub">' + PLUGINS.length + ' 个扩展总览</span></span>' +
-              '</a>' +
-              '<div class="ps-sep"></div>' + items +
-            '</div>' +
-          '</div>' +
-          '<nav class="nav-links">' +
-            '<a href="#/" data-goto="plugins" class="hide-sm">插件</a>' +
-            '<a href="#/" data-goto="install" class="hide-sm">安装</a>' +
-            '<a href="privacy.html' + (activeId ? '?p=' + encodeURIComponent(activeId) : '') + '">隐私</a>' +
-            '<a href="account.html">账号</a>' +
+          '<nav class="cat-nav" aria-label="合集导航">' + links + '</nav>' +
+          '<div class="nav-right">' +
+            '<a class="nav-link nav-account" href="account.html">账号登录</a>' +
+            '<a class="nav-link nav-privacy" href="privacy.html">隐私政策</a>' +
             '<button class="theme-btn" type="button" data-theme-toggle title="切换日间 / 夜间主题" aria-label="切换主题">🌙</button>' +
-          '</nav>' +
+          '</div>' +
         '</div>' +
       '</header>'
     );
@@ -126,31 +147,31 @@
 
   /* ---------- 页脚 ---------- */
   function footerHtml() {
-    var links = PLUGINS.map(function (p) {
-      return '<a href="#/p/' + esc(p.id) + '">' + esc(p.shortName) + '</a>';
+    var links = CATEGORIES.map(function (c) {
+      return '<a href="#/c/' + esc(c.id) + '">' + esc(c.name) + '</a>';
     }).join('');
     return (
       '<footer class="footer"><div class="container footer-inner">' +
         '<a class="brand" href="#/"><img src="assets/icons/icon128.png" alt="" width="22" height="22" /><span>' + esc(SITE.name) + '</span></a>' +
-        '<nav>' + links + '<a href="privacy.html">隐私政策</a><a href="account.html">账号</a></nav>' +
-        '<p class="copy">© ' + new Date().getFullYear() + ' ' + esc(SITE.name) + ' · GitHub Pages 托管 · 全部扩展本地运行' +
+        '<nav>' + links + '<a href="privacy.html">隐私政策</a><a href="account.html">账号登录</a></nav>' +
+        '<p class="copy">© ' + new Date().getFullYear() + ' ' + esc(SITE.name) + ' · GitHub Pages 托管 · 项目按热度排行' +
         (SITE.repoUrl ? ' · <a href="' + esc(SITE.repoUrl) + '" target="_blank" rel="noopener">源码</a>' : '') +
         '</p>' +
       '</div></footer>'
     );
   }
 
-  /* ---------- 插件切换 chips ---------- */
+  /* ---------- 项目切换 chips（详情页 / 政策页） ---------- */
   function chipsHtml(activeId) {
-    var chips = PLUGINS.map(function (p) {
+    var chips = PROJECTS.map(function (p) {
       return '<a class="chip' + (p.id === activeId ? ' active' : '') + '" href="#/p/' + esc(p.id) + '">' +
-        iconHtml(p, 'chip-ico', 20) + '<span>' + esc(p.shortName) + '</span>' +
-        '<span class="chip-ver">' + esc(versionLabel(p)) + '</span></a>';
+        iconHtml(p, 'chip-ico', 20) + '<span>' + esc(p.shortName || p.name) + '</span>' +
+        (p.download ? '<span class="chip-ver">' + esc(versionLabel(p)) + '</span>' : '') + '</a>';
     }).join('');
-    return '<div class="chips" role="tablist" aria-label="切换插件">' + chips + '</div>';
+    return '<div class="chips" role="tablist" aria-label="切换项目">' + chips + '</div>';
   }
 
-  /* ---------- 安装包信息（替代原来的下载大卡片） ---------- */
+  /* ---------- 安装包信息 ---------- */
   function pkgMetaHtml(p) {
     if (!p || !p.download) return '';
     var d = p.download;
@@ -224,8 +245,15 @@
   window.PandaUI = {
     site: SITE,
     plugins: PLUGINS,
+    categories: CATEGORIES,
+    projects: PROJECTS,
     esc: esc,
     byId: byId,
+    categoryById: categoryById,
+    projectsIn: projectsIn,
+    hotProjects: hotProjects,
+    searchProjects: searchProjects,
+    heatText: heatText,
     latestPlugin: latestPlugin,
     versionLabel: versionLabel,
     dlHref: dlHref,

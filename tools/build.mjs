@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * 官网构建脚本：从压缩包目录提取每个插件的最高版本，落地下载文件，生成站点数据。
+ * 站点构建脚本：从压缩包目录提取每个浏览器插件的最高版本，落地下载文件，生成站点数据
+ * （site / categories / plugins / projects，项目按 heat 从高到低排序）。
  *
  *   node tools/build.mjs                 # 默认扫描 D:\桌面\ai压缩包
  *   node tools/build.mjs --archive=路径    # 指定其他压缩包目录
@@ -27,7 +28,8 @@ const argOf = (name, fallback) => {
   return eq === -1 ? true : hit.slice(eq + 1);
 };
 const DRY = Boolean(argOf('dry', false));
-const ARCHIVE = path.resolve(String(argOf('archive', 'D:\\桌面\\ai压缩包')));
+const ARCHIVE_LABEL = String(argOf('archive', 'D:\\桌面\\ai压缩包'));
+const ARCHIVE = path.resolve(ARCHIVE_LABEL);
 const SKIP_NAME = /商店素材|提交资料|素材包|源素材/;
 
 const DATA_FILE = path.join(ROOT, 'data', 'plugins.json');
@@ -136,17 +138,35 @@ function inspectZip(zipPath) {
 }
 
 /* ---------- 主流程 ---------- */
-if (!fs.existsSync(ARCHIVE)) {
-  console.error(`压缩包目录不存在：${ARCHIVE}`);
-  process.exit(1);
-}
-
 const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
 const plugins = data.plugins;
-log(`压缩包目录：${ARCHIVE}`);
-log(`插件配置：${plugins.length} 个（${plugins.map((p) => p.id).join(', ')}）\n`);
+const categories = data.categories || [];
+const extraProjects = data.projects || [];
 
-const zips = walk(ARCHIVE);
+// 压缩包目录不在（比如在 Mac 上改内容）时，沿用已有 data 里的下载信息重新生成
+let reuse = null;
+if (!fs.existsSync(ARCHIVE)) {
+  warn(`压缩包目录不存在：${ARCHIVE}`);
+  if (!fs.existsSync(OUT_FILE)) {
+    console.error('也没有可复用的 assets/plugins.data.js，无法生成。');
+    process.exit(1);
+  }
+  warn('改为复用 assets/plugins.data.js 里已有的下载信息（只更新文案 / 合集 / 热度）');
+  reuse = new Map();
+  try {
+    const prevCode = fs.readFileSync(OUT_FILE, 'utf8');
+    const m = /window\.PANDA_PLUGINS\s*=\s*(\[[\s\S]*?\]);/.exec(prevCode);
+    for (const item of JSON.parse(m[1])) if (item && item.id && item.download) reuse.set(item.id, item);
+  } catch (e) {
+    console.error('读取已有下载信息失败：' + e.message);
+    process.exit(1);
+  }
+}
+
+log(`压缩包目录：${ARCHIVE}${reuse ? '（复用已有下载信息）' : ''}`);
+log(`项目配置：${plugins.length} 个浏览器插件 + ${extraProjects.length} 个其他项目，${categories.length} 个合集（${categories.map((c) => c.name).join(' / ')}）\n`);
+
+const zips = reuse ? [] : walk(ARCHIVE);
 log(`发现 ${zips.length} 个候选压缩包`);
 
 const found = new Map(); // id -> best candidate
@@ -175,6 +195,17 @@ fs.mkdirSync(ICON_DIR, { recursive: true });
 
 const out = [];
 for (const p of plugins) {
+  if (reuse) {
+    const prev = reuse.get(p.id);
+    if (prev) {
+      out.push({ ...p, download: prev.download, icon: prev.icon || null });
+      log(`✓ ${p.id.padEnd(20)} v${String(prev.download.version).padEnd(8)} ${String(prev.download.sizeText).padStart(8)}  ${prev.download.date}  ← 复用已有数据`);
+    } else {
+      warn(`${p.id}：没有可复用的下载信息（卡片会显示「安装包打包中」）`);
+      out.push({ ...p, download: null });
+    }
+    continue;
+  }
   const hit = found.get(p.id);
   if (!hit) {
     warn(`${p.id}：压缩包里没有找到安装包，本次不生成下载项（卡片会显示「安装包打包中」）`);
@@ -214,7 +245,7 @@ for (const p of plugins) {
 /* ---------- 清理过期包 ---------- */
 const keep = new Set();
 for (const p of out) if (p.download) keep.add(path.basename(p.download.file)).add(path.basename(p.download.latestFile));
-if (!DRY && fs.existsSync(DL_DIR)) {
+if (!DRY && !reuse && fs.existsSync(DL_DIR)) {
   for (const f of fs.readdirSync(DL_DIR)) {
     if (!/\.zip$/i.test(f)) continue;
     if (!keep.has(f)) {
@@ -225,13 +256,27 @@ if (!DRY && fs.existsSync(DL_DIR)) {
 }
 
 /* ---------- 生成站点数据 ---------- */
-const site = { ...data.site, generatedAt: new Date().toISOString(), archive: ARCHIVE };
-const banner = `/* 自动生成，请勿手改：source = data/plugins.json + ${ARCHIVE}\n   重新生成：node tools/build.mjs */\n`;
-const body = `window.PANDA_SITE = ${JSON.stringify(site, null, 2)};\nwindow.PANDA_PLUGINS = ${JSON.stringify(out, null, 2)};\n`;
+const site = { ...data.site, generatedAt: new Date().toISOString(), archive: reuse ? data.site.archive : ARCHIVE_LABEL };
+const banner = `/* 自动生成，请勿手改：source = data/plugins.json + ${ARCHIVE_LABEL}\n   重新生成：node tools/build.mjs */\n`;
+
+const allProjects = [...out, ...extraProjects].map((p) => {
+  const cat = p.category || 'browser';
+  if (!categories.some((c) => c.id === cat)) warn(`${p.id}：category「${cat}」不在 categories 里`);
+  const heat = Number(p.heat);
+  if (!Number.isFinite(heat)) warn(`${p.id}：缺少 heat（热度），按 0 处理`);
+  return { ...p, category: cat, heat: Number.isFinite(heat) ? heat : 0 };
+});
+allProjects.sort((a, b) => b.heat - a.heat);
+
+const body =
+  `window.PANDA_SITE = ${JSON.stringify(site, null, 2)};\n` +
+  `window.PANDA_CATEGORIES = ${JSON.stringify(categories, null, 2)};\n` +
+  `window.PANDA_PLUGINS = ${JSON.stringify(out, null, 2)};\n` +
+  `window.PANDA_PROJECTS = ${JSON.stringify(allProjects, null, 2)};\n`;
 if (!DRY) fs.writeFileSync(OUT_FILE, banner + body, 'utf8');
 
 /* ---------- 生成下载目录说明 ---------- */
-if (!DRY) {
+if (!DRY && !reuse) {
   const rows = out
     .filter((p) => p.download)
     .map((p) => `| \`${path.basename(p.download.file)}\` | ${p.name} | v${p.download.version} | ${p.download.sizeText} | ${p.download.date} |`)
@@ -253,5 +298,8 @@ for (const p of out) {
   if (p.download) log(`  ${p.id}: v${p.download.version} · ${p.download.sizeText} · sha256 ${p.download.sha256.slice(0, 12)}…`);
   else log(`  ${p.id}: 无安装包`);
 }
+log('');
+log('项目热度排行：');
+allProjects.forEach((p, i) => log(`  ${String(i + 1).padStart(2)}. ${p.name}（${p.category}）热度 ${p.heat}`));
 if (DRY) log('\n[dry] 未写入任何文件');
 else log(`\n已生成 ${path.relative(ROOT, OUT_FILE)} 与 downloads/README.md`);

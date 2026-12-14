@@ -1,14 +1,171 @@
 {
-  "$comment": "官网内容源文件。改这里 → 运行 node tools/build.mjs → 生成 assets/plugins.data.js。下载信息（版本/大小/SHA-256）由脚本从 D:\\桌面\\ai压缩包 自动读取，不要手写。",
+  "$comment": "Panda 项目中心站内容源文件。改这里 → 运行 node tools/build.mjs → 生成 assets/plugins.data.js。下载信息（版本/大小/SHA-256）由脚本从 D:\\桌面\\ai压缩包 自动读取，不要手写。每个项目都要有 category（合集 id）与 heat（热度，越大越靠前）。",
   "site": {
-    "name": "Panda 插件中心",
-    "tagline": "一套装进浏览器的工具，做完一件小事就好",
-    "summary": "生词高亮、视频控制、B 站清爽浏览与视频下载——都在这里下载安装。全部扩展本地运行，账号只在需要会员功能时用到。",
+    "name": "Panda 项目中心",
+    "tagline": "把 Panda 做的项目，都放在一个地方",
+    "summary": "浏览器插件、电脑软件、Mac 软件、iOS 软件、安卓软件——Panda 的全部项目都在这里，按热度排行，搜一下就能找到。",
     "repoUrl": "https://github.com/pandaQ1/pandaweb",
     "archiveUrl": "https://github.com/pandaQ1/pandaweb",
     "accountPage": "account.html",
     "privacyPage": "privacy.html"
   },
+  "categories": [
+    {
+      "id": "browser",
+      "name": "浏览器插件",
+      "moduleName": "浏览器插件模块",
+      "kicker": "Browser Extensions",
+      "icon": "🧩",
+      "desc": "装进 Edge / Chrome 的浏览器扩展：生词高亮、视频控制、B 站助手与视频下载器。",
+      "privacy": {
+        "updated": "2026-12-14",
+        "callout": "浏览器插件模块收录本站全部浏览器扩展。每个扩展都单独成篇说明：数据存在哪里、什么时候联网、把什么发给了谁。",
+        "sections": [
+          {
+            "h": "模块通用原则",
+            "p": [
+              "所有 Panda 浏览器扩展都不做用户行为分析、不埋点、不注入远程代码；设置与历史数据默认只存在你的浏览器里，卸载即清除。",
+              "只有在你主动触发某个功能（查词、翻译、会员校验等）时，最少的必要数据才会直接发往对应的服务商。"
+            ]
+          },
+          {
+            "h": "逐插件政策",
+            "p": [
+              "每个扩展的数据存储位置、联网场景、权限用途与第三方服务说明，见下方各插件的独立政策。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "desktop",
+      "name": "电脑软件",
+      "moduleName": "电脑软件模块",
+      "kicker": "Desktop Apps",
+      "icon": "💻",
+      "desc": "Windows 与跨平台桌面程序，装好就能用，文件只留在本机。",
+      "privacy": {
+        "updated": "2026-12-14",
+        "callout": "电脑软件模块收录 Windows / 跨平台桌面程序。桌面软件默认全程本地运行，不上传你的文件与使用记录。",
+        "sections": [
+          {
+            "h": "本地数据",
+            "p": [
+              "软件设置、缓存与最近打开记录保存在本机用户目录；卸载后可在设置页一键清理残留配置。"
+            ]
+          },
+          {
+            "h": "联网场景",
+            "p": [
+              "仅在检查更新、下载附加组件或使用你主动启用的在线功能时联网；每次请求的内容与目的会在对应软件说明页逐条列出。"
+            ]
+          },
+          {
+            "h": "第三方服务",
+            "p": [
+              "不接入广告或用户画像 SDK；某项功能确需第三方服务时，会在使用前明确告知，并只发送完成该功能所必需的数据。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mac",
+      "name": "Mac 软件",
+      "moduleName": "Mac 软件模块",
+      "kicker": "macOS Apps",
+      "icon": "🍎",
+      "desc": "为 macOS 打造的小工具，遵循系统沙盒与权限机制。",
+      "privacy": {
+        "updated": "2026-12-14",
+        "callout": "Mac 软件模块收录 macOS 应用。应用只申请功能必需的系统权限，敏感数据优先留在本机。",
+        "sections": [
+          {
+            "h": "系统权限",
+            "p": [
+              "仅在功能需要时申请权限（如文件访问、屏幕录制、辅助功能），并说明用途；你可以在「系统设置 → 隐私与安全性」里随时撤回。"
+            ]
+          },
+          {
+            "h": "本地存储",
+            "p": [
+              "配置与数据默认保存在本机应用支持目录，密钥保存在系统钥匙串；启用 iCloud 同步前会先征得你的同意。"
+            ]
+          },
+          {
+            "h": "联网与第三方",
+            "p": [
+              "不收集设备指纹与使用轨迹；检查更新、在线功能等联网行为会在应用说明页列明请求对象与数据范围。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ios",
+      "name": "iOS 软件",
+      "moduleName": "iOS 软件模块",
+      "kicker": "iOS Apps",
+      "icon": "📱",
+      "desc": "iPhone / iPad 应用，隐私标签如实填写，不做跨应用追踪。",
+      "privacy": {
+        "updated": "2026-12-14",
+        "callout": "iOS 软件模块收录 iPhone / iPad 应用。应用遵循 App Store 隐私标签，不进行跨应用追踪。",
+        "sections": [
+          {
+            "h": "数据收集",
+            "p": [
+              "只收集实现功能所必需的数据，并如实填进 App Store 隐私标签；不接入广告追踪，不跨应用关联你的身份。"
+            ]
+          },
+          {
+            "h": "本机与 iCloud",
+            "p": [
+              "数据默认保存在本机；如果支持 iCloud 同步，只有你在系统里开启后才会写入你自己的 iCloud 空间。"
+            ]
+          },
+          {
+            "h": "权限与网络",
+            "p": [
+              "相机、相册、麦克风、定位等权限只在用到时申请，可随时在系统设置中关闭；联网请求仅用于你主动使用的功能。"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "android",
+      "name": "安卓软件",
+      "moduleName": "安卓软件模块",
+      "kicker": "Android Apps",
+      "icon": "🤖",
+      "desc": "Android 应用，最小权限申请，不读取无关数据。",
+      "privacy": {
+        "updated": "2026-12-14",
+        "callout": "安卓软件模块收录 Android 应用。应用按最小必要原则申请权限，不读取与功能无关的个人数据。",
+        "sections": [
+          {
+            "h": "权限申请",
+            "p": [
+              "只申请功能必需的权限，首次使用相关功能时再向你说明；不会读取通讯录、短信、位置等无关数据。"
+            ]
+          },
+          {
+            "h": "本地存储",
+            "p": [
+              "应用数据保存在系统沙盒内，卸载即清除；导出或备份文件只写入你明确选择的目录。"
+            ]
+          },
+          {
+            "h": "联网与分享",
+            "p": [
+              "不接入广告或用户画像 SDK，不向第三方出售数据；在线功能的数据范围会在应用说明页逐条列明。"
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "plugins": [
     {
       "id": "word-highlighter",
@@ -204,7 +361,9 @@
           "status": "规划中 · 先用 zip 安装"
         }
       },
-      "minBrowser": "111"
+      "minBrowser": "111",
+      "category": "browser",
+      "heat": 9820
     },
     {
       "id": "video-control",
@@ -385,7 +544,9 @@
           "status": "规划中 · 先用 zip 安装"
         }
       },
-      "minBrowser": "102"
+      "minBrowser": "102",
+      "category": "browser",
+      "heat": 6120
     },
     {
       "id": "bilibili-helper",
@@ -523,7 +684,9 @@
           "status": "规划中 · 先用 zip 安装"
         }
       },
-      "minBrowser": "111"
+      "minBrowser": "111",
+      "category": "browser",
+      "heat": 7460
     },
     {
       "id": "bilibili-downloader",
@@ -714,7 +877,10 @@
           "status": "规划中 · 先用 zip 安装"
         }
       },
-      "minBrowser": "109"
+      "minBrowser": "109",
+      "category": "browser",
+      "heat": 4850
     }
-  ]
+  ],
+  "projects": []
 }
