@@ -172,6 +172,10 @@ assert(hub.includes('为什么点一下不能自动装进浏览器') === false |
 for (const p of projects) {
   assert(hub.includes(esc(p.name)), `首页出现 ${p.shortName || p.name}`);
   if (p.download) assert(hub.includes(p.download.file), `首页含 ${p.shortName || p.name} 下载直链`);
+  for (const k of ['edge', 'chrome']) {
+    const u = p.stores && p.stores[k] && p.stores[k].url;
+    if (u) assert(hub.includes(esc(u)), `${p.shortName || p.name}：${k} 商店链接已渲染成可点按钮`);
+  }
 }
 
 console.log('\n[4] 导航栏（图标 → 合集导航 → 账号登录 / 隐私政策）');

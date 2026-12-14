@@ -353,8 +353,8 @@
       },
       "stores": {
         "edge": {
-          "url": null,
-          "status": "审核中 · 上架后这里变成一键安装"
+          "url": "https://microsoftedge.microsoft.com/addons/detail/jcilfcppoffiipajldbibliohpdogldj",
+          "status": "已上架 · 一键安装"
         },
         "chrome": {
           "url": null,

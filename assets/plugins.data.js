@@ -8,7 +8,7 @@ window.PANDA_SITE = {
   "archiveUrl": "https://github.com/pandaQ1/pandaweb",
   "accountPage": "account.html",
   "privacyPage": "privacy.html",
-  "generatedAt": "2026-12-14T15:51:26.987Z"
+  "generatedAt": "2026-12-14T16:19:47.777Z"
 };
 window.PANDA_CATEGORIES = [
   {
@@ -354,8 +354,8 @@ window.PANDA_PLUGINS = [
     },
     "stores": {
       "edge": {
-        "url": null,
-        "status": "审核中 · 上架后这里变成一键安装"
+        "url": "https://microsoftedge.microsoft.com/addons/detail/jcilfcppoffiipajldbibliohpdogldj",
+        "status": "已上架 · 一键安装"
       },
       "chrome": {
         "url": null,
@@ -1114,8 +1114,8 @@ window.PANDA_PROJECTS = [
     },
     "stores": {
       "edge": {
-        "url": null,
-        "status": "审核中 · 上架后这里变成一键安装"
+        "url": "https://microsoftedge.microsoft.com/addons/detail/jcilfcppoffiipajldbibliohpdogldj",
+        "status": "已上架 · 一键安装"
       },
       "chrome": {
         "url": null,
